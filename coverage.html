@@ -1,0 +1,1105 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>note: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/ethanbaker/note/cmd/note/config.go (0.0%)</option>
+				
+				<option value="file1">github.com/ethanbaker/note/cmd/note/edit.go (0.0%)</option>
+				
+				<option value="file2">github.com/ethanbaker/note/cmd/note/info.go (0.0%)</option>
+				
+				<option value="file3">github.com/ethanbaker/note/cmd/note/list.go (0.0%)</option>
+				
+				<option value="file4">github.com/ethanbaker/note/cmd/note/main.go (0.0%)</option>
+				
+				<option value="file5">github.com/ethanbaker/note/cmd/note/new.go (0.0%)</option>
+				
+				<option value="file6">github.com/ethanbaker/note/cmd/note/publish.go (0.0%)</option>
+				
+				<option value="file7">github.com/ethanbaker/note/cmd/note/remove.go (0.0%)</option>
+				
+				<option value="file8">github.com/ethanbaker/note/pkg/note/config.go (60.9%)</option>
+				
+				<option value="file9">github.com/ethanbaker/note/pkg/note/filepaths.go (88.9%)</option>
+				
+				<option value="file10">github.com/ethanbaker/note/pkg/note/logs.go (66.7%)</option>
+				
+				<option value="file11">github.com/ethanbaker/note/pkg/note/manager.go (75.0%)</option>
+				
+				<option value="file12">github.com/ethanbaker/note/pkg/note/note.go (94.1%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// 'config' command to manage configuration settings
+package main
+
+import (
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var configCmd = &amp;cobra.Command{
+        Use:   "config",
+        Short: "Open the configuration JSON file",
+        Args:  cobra.NoArgs,
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Get the note manager
+                manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // Open the configuration file
+                err = manager.OpenConfig()
+                errHandler(cmd, err)
+
+                // Print success message
+                cmd.Println("configuration file edited successfully")
+        }</span>,
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// 'edit' command to open an existing note
+package main
+
+import (
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var editCmd = &amp;cobra.Command{
+        Use:   "edit [title]",
+        Short: "Open and edit an existing note",
+        Args:  cobra.ExactArgs(1),
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Validate title input
+                title := args[0]
+                if title == "" </span><span class="cov0" title="0">{
+                        cmd.PrintErr("title cannot be empty")
+                        return
+                }</span>
+
+                // Get the note manager
+                <span class="cov0" title="0">manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // Open the note
+                err = manager.OpenNote(title)
+                errHandler(cmd, err)
+
+                // Print success message
+                cmd.Printf("note \"%s\" saved successfully\n", title)</span>
+        },
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">// 'info' command returns information about an note
+package main
+
+import (
+        "fmt"
+        "text/tabwriter"
+
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var infoCmd = &amp;cobra.Command{
+        Use:   "info [title]",
+        Short: "Show metadata about a note",
+        Args:  cobra.ExactArgs(1),
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Validate title input
+                title := args[0]
+                if title == "" </span><span class="cov0" title="0">{
+                        cmd.PrintErr("title cannot be empty")
+                        return
+                }</span>
+
+                // Get the note manager
+                <span class="cov0" title="0">manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // Get the note
+                note := manager.GetNote(title)
+                errHandler(cmd, err)
+
+                // If note is nil, no note with the given title exists
+                if note == nil </span><span class="cov0" title="0">{
+                        cmd.PrintErrf(`note "%s" does not exist\n`, title)
+                        return
+                }</span>
+
+                // Print note metadata
+                <span class="cov0" title="0">w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 2, 2, ' ', 0)
+
+                fmt.Fprintf(w, "FILENAME\t%s\n", note.Filename)
+                fmt.Fprintf(w, "CREATED ON\t%s\n", note.CreatedAt.Format("2006-01-02 15:04:05"))
+                fmt.Fprintf(w, "LAST UPDATED\t%s\n", note.UpdatedAt.Format("2006-01-02 15:04:05"))
+
+                if err := w.Flush(); err != nil </span><span class="cov0" title="0">{
+                        errHandler(cmd, err)
+                }</span>
+        },
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">// 'list' command lists existing notes
+package main
+
+import (
+        "fmt"
+        "text/tabwriter"
+
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var listCmd = &amp;cobra.Command{
+        Use:     "list",
+        Short:   "List existing notes",
+        Aliases: []string{"ls"},
+        Args:    cobra.NoArgs,
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Get the note manager
+                manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // Get all notes
+                notes := manager.GetNotes()
+
+                // If there are no notes, print a message and return
+                if len(notes) == 0 </span><span class="cov0" title="0">{
+                        cmd.Println("No notes found")
+                        return
+                }</span>
+
+                // Otherwise, print all notes as a table
+                <span class="cov0" title="0">w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 2, 4, ' ', 0)
+                fmt.Fprintf(w, "FILENAME\tCREATED ON\tLAST UPDATED\n")
+
+                for _, note := range notes </span><span class="cov0" title="0">{
+                        fmt.Fprintf(w, "%s\t%s\t%s\n", note.Filename, note.CreatedAt.Format("2006-01-02"), note.UpdatedAt.Format("2006-01-02"))
+                }</span>
+
+                <span class="cov0" title="0">if err := w.Flush(); err != nil </span><span class="cov0" title="0">{
+                        errHandler(cmd, err)
+                }</span>
+        },
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">// main handles the root command and its associated subcommands defined in other files
+package main
+
+import (
+        "os"
+
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+// Helper function to handle errors generated by the program. Errors are propagated and
+// printed to the user and then the program exits unsuccessfully
+func errHandler(cmd *cobra.Command, err error) <span class="cov0" title="0">{
+        if err != nil </span><span class="cov0" title="0">{
+                cmd.PrintErr(err.Error())
+                cmd.Println()
+                os.Exit(1)
+        }</span>
+}
+
+func main() <span class="cov0" title="0">{
+        // Suppress logs
+        note.SuppressLogs()
+
+        // Create new root command
+        cmd := &amp;cobra.Command{
+                Use:   "note",
+                Short: "Note &amp; note management CLI tool",
+                Long:  "A command-line tool to manage notes, notes, and configurations",
+                CompletionOptions: cobra.CompletionOptions{
+                        DisableDefaultCmd: true,
+                },
+        }
+
+        // Add subcommands
+        cmd.AddCommand(newCmd)
+        cmd.AddCommand(editCmd)
+        cmd.AddCommand(removeCmd)
+        cmd.AddCommand(listCmd)
+        cmd.AddCommand(configCmd)
+        cmd.AddCommand(infoCmd)
+        cmd.AddCommand(publishCmd)
+
+        // Add autocompletion support
+        cmd.CompletionOptions.DisableDefaultCmd = false
+
+        // Run the command
+        if err := cmd.Execute(); err != nil </span><span class="cov0" title="0">{
+                os.Exit(1)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">// 'new' command makes a new note
+package main
+
+import (
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var newCmd = &amp;cobra.Command{
+        Use:   "new [title]",
+        Short: "Create a new note",
+        Args:  cobra.ExactArgs(1),
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Validate title input
+                title := args[0]
+                if title == "" </span><span class="cov0" title="0">{
+                        cmd.PrintErr("Title cannot be empty")
+                        return
+                }</span>
+
+                // Get the note manager
+                <span class="cov0" title="0">manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // Create a new note
+                err = manager.CreateNote(title)
+                errHandler(cmd, err)
+
+                // Open the newly created note
+                err = manager.OpenNote(title)
+                errHandler(cmd, err)
+
+                // Print success message
+                cmd.Println("note created successfully")</span>
+        },
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">// 'publish' command saves a markdown file of the note to the provided directory
+package main
+
+import (
+        "os"
+        "path/filepath"
+
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var publishCmd = &amp;cobra.Command{
+        Use:   "publish [title] [directory|.]",
+        Short: "Save a note to a directory",
+        Args:  cobra.RangeArgs(1, 2),
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Validate title input
+                title := args[0]
+                if title == "" </span><span class="cov0" title="0">{
+                        cmd.PrintErr("title cannot be empty")
+                        return
+                }</span>
+
+                <span class="cov0" title="0">directory := "."
+                if len(args) == 2 </span><span class="cov0" title="0">{
+                        // Validate directory input if provided
+                        directory = args[1]
+                        if directory == "" </span><span class="cov0" title="0">{
+                                cmd.PrintErr("directory cannot be empty")
+                                return
+                        }</span>
+                }
+
+                // Get the note manager
+                <span class="cov0" title="0">manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // If note is nil, no note with the given title exists
+                note := manager.GetNote(title)
+                if note == nil </span><span class="cov0" title="0">{
+                        cmd.PrintErrf(`note "%s" does not exist\n`, title)
+                        return
+                }</span>
+
+                // Save the note to the directory
+                <span class="cov0" title="0">if err := os.WriteFile(filepath.Join(directory, note.Filename+".md"), []byte(note.AsMarkdown()), 0644); err != nil </span><span class="cov0" title="0">{
+                        errHandler(cmd, err)
+                }</span>
+
+                // Print success message
+                <span class="cov0" title="0">if directory == "." </span><span class="cov0" title="0">{
+                        cmd.Print("note saved to current directory\n")
+                }</span> else<span class="cov0" title="0"> {
+                        cmd.Printf("note saved to %s\n", directory)
+                }</span>
+        },
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">// 'remove' command removes existing notes
+package main
+
+import (
+        "github.com/ethanbaker/note/pkg/note"
+        "github.com/spf13/cobra"
+)
+
+var removeCmd = &amp;cobra.Command{
+        Use:     "remove [title]",
+        Short:   "Removes an note",
+        Args:    cobra.ExactArgs(1),
+        Aliases: []string{"rm"},
+        Run: func(cmd *cobra.Command, args []string) <span class="cov0" title="0">{
+                // Validate title input
+                title := args[0]
+                if title == "" </span><span class="cov0" title="0">{
+                        cmd.PrintErr("Title cannot be empty")
+                        return
+                }</span>
+
+                // Get the note manager
+                <span class="cov0" title="0">manager, err := note.GetManager()
+                errHandler(cmd, err)
+
+                // Remove the note
+                err = manager.DeleteNote(title)
+                errHandler(cmd, err)
+
+                // Print success message
+                cmd.Println("note removed successfully")</span>
+        },
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package note
+
+import (
+        "encoding/json"
+        "fmt"
+        "log"
+        "os"
+        "os/exec"
+        "path"
+)
+
+// Config struct represents the tool's static configuration that is loaded
+// from a JSON file
+type Config struct {
+        Directory     string `json:"directory"`      // Directory where notes are stored
+        Editor        string `json:"editor"`         // Editor for opening notes, represented as a command
+        DefaultAuthor string `json:"default_author"` // Default author for new notes
+}
+
+// Return a copy of the existing config
+func (c *Config) Copy() *Config <span class="cov8" title="1">{
+        return &amp;Config{
+                Directory:     c.Directory,
+                Editor:        c.Editor,
+                DefaultAuthor: c.DefaultAuthor,
+        }
+}</span>
+
+// Load the configuration from the default filepath and load it into an empty struct
+func (c *Config) Load() error <span class="cov8" title="1">{
+        log.Printf("[INFO]: loading config file")
+
+        // Read in the provided filename
+        file, err := os.ReadFile(configPath)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to read config file (err: %v)", err)
+                return err
+        }</span>
+
+        // Unmarshal the file into the Config struct
+        <span class="cov8" title="1">if err = json.Unmarshal(file, c); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to parse config file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully loaded config file")
+        return nil</span>
+}
+
+// Save the configuration to the specified default filepath
+func (c *Config) Save() error <span class="cov8" title="1">{
+        // Marshal the config struct into a JSON object
+        file, err := json.MarshalIndent(c, "", "    ")
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to marshal config file (err: %v)", err)
+                return err
+        }</span>
+
+        // Ensure the directory exists
+        <span class="cov8" title="1">err = os.MkdirAll(path.Dir(configPath), 0755)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to create config directory (err: %v)", err)
+                return err
+        }</span>
+
+        // Write the JSON object to the default filepath
+        <span class="cov8" title="1">if err = os.WriteFile(configPath, file, 0600); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save config file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully saved config file")
+        return nil</span>
+}
+
+// Create a new configuration with default values
+func NewConfig() *Config <span class="cov8" title="1">{
+        return &amp;Config{
+                Directory:     defaultDirectoryPath,
+                Editor:        "vi",
+                DefaultAuthor: "Anonymous",
+        }
+}</span>
+
+// Open the existing config file
+func (m *Manager) OpenConfig() error <span class="cov8" title="1">{
+        log.Printf("[INFO]: opening config file")
+
+        // Make sure the config file exists in the manager
+        if _, err := os.Stat(configPath); os.IsNotExist(err) </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: config file does not exist")
+                return fmt.Errorf("config file does not exist")
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: opening config file in editor")
+
+        // Save existing config file state in case user inputs invalid data
+        old := m.Config.Copy()
+
+        // Create open command
+        cmd := exec.Command(m.Config.Editor, configPath)
+        cmd.Stdin = os.Stdin
+        cmd.Stdout = os.Stdout
+        cmd.Stderr = os.Stderr
+
+        // Open the file in the editor
+        if err := cmd.Run(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to open config file in editor (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: config edited, continuing")
+        log.Printf("[INFO]: validating config file")
+
+        // Validating config file
+        if err := m.Config.Load(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to load updated config file (err: %v)", err)
+
+                // On error, revert to the old config
+                m.Config = old
+                m.Config.Save()
+
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package note
+
+import (
+        "os"
+        "path"
+)
+
+// Path to the directory where notes are stored
+var defaultDirectoryPath string
+
+// Path to the configuration file for the system
+var configPath string
+
+// Path to the manager file where note metadata is stored
+var managerPath string
+
+// Get the user's home directory to concatenate with default paths
+func init() <span class="cov8" title="1">{
+        home, err := os.UserHomeDir()
+        if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov8" title="1">defaultDirectoryPath = path.Join(home, ".local/share/notes/entries/")
+        configPath = path.Join(home, ".config/note.json")
+        managerPath = path.Join(home, ".local/share/notes/manager.json")</span>
+}
+
+// Change the default directory path. This is an experimental function and
+// should be avoided unless absolutely necessary
+func ModifyDefaultDirectoryPath(path string) <span class="cov8" title="1">{
+        defaultDirectoryPath = path
+}</span>
+
+// Change the config path. This is an experimental function and should
+// be avoided unless absolutely necessary
+func ModifyConfigPath(path string) <span class="cov8" title="1">{
+        configPath = path
+}</span>
+
+// Modify the manager path. This is an experimental function and should
+// be avoided unless absolutely necessary
+func ModifyManagerPath(path string) <span class="cov8" title="1">{
+        managerPath = path
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package note
+
+import (
+        "io"
+        "log"
+)
+
+// Change default log flags
+func init() <span class="cov8" title="1">{
+        log.SetFlags(log.LstdFlags | log.Lshortfile | log.Lmsgprefix)
+        log.SetPrefix("\t")
+}</span>
+
+// Option to suppress logs for command line usage
+func SuppressLogs() <span class="cov0" title="0">{
+        // Suppress logs for command line usage
+        log.SetOutput(io.Discard)
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package note
+
+import (
+        "encoding/json"
+        "errors"
+        "fmt"
+        "log"
+        "os"
+        "os/exec"
+        "path"
+        "strings"
+        "time"
+)
+
+// Manager defines a struct to manage CRUD operations on notes
+// using the config
+type Manager struct {
+        Notes  []*Note `json:"notes"` // List of notes managed
+        Config *Config `json:"-"`     // Config to manage notes
+}
+
+// Return status of if the manager contains the filename. If the manager contains the filename
+// this method will return true and the index of the filename. If the manager does not contain
+// the filename, this method will return false and -1
+func (m *Manager) contains(filename string) (bool, int) <span class="cov8" title="1">{
+        filename = strings.ToLower(filename)
+
+        for i, note := range m.Notes </span><span class="cov8" title="1">{
+                if note.Filename == filename </span><span class="cov8" title="1">{
+                        return true, i
+                }</span>
+        }
+
+        <span class="cov8" title="1">return false, -1</span>
+}
+
+// Create a new note with the provided filename, save it to storage, and add it to the manager
+func (m *Manager) CreateNote(filename string) error <span class="cov8" title="1">{
+        log.Printf("[INFO]: creating new note with filename '%s'", filename)
+
+        filename = strings.ToLower(filename)
+
+        // Check if a duplicate filename exists
+        if ok, _ := m.contains(filename); ok </span><span class="cov8" title="1">{
+                log.Printf("[ERR]: duplicate note name '%s'", filename)
+                return fmt.Errorf("duplicate note name '%s'", filename)
+        }</span>
+
+        // Create a new note
+        <span class="cov8" title="1">note, err := NewNote(m.Config, filename)
+        if err != nil </span><span class="cov8" title="1">{
+                log.Printf("[ERR]: failed to create new note (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully created new note with filename '%s'", filename)
+        log.Printf("[INFO]: saving note to file")
+
+        // Save the note's content to the filesystem
+        filepath := path.Join(m.Config.Directory, filename+".md")
+        log.Printf("[INFO]: saving note to file '%s'", filepath)
+
+        if err = os.WriteFile(filepath, []byte(note.Content), 0600); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save note to file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully saved note to file")
+
+        // Add the note to the manager
+        m.Notes = append(m.Notes, note)
+
+        log.Printf("[INFO]: saving manager")
+
+        // Save the manager to storage
+        if err := m.Save(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save manager (err: %v)", err)
+                return err
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Delete an note with the provided filename, remove it from storage, and remove it from the manager
+func (m *Manager) DeleteNote(filename string) error <span class="cov8" title="1">{
+        log.Printf("[INFO]: deleting note with filename '%s'", filename)
+
+        filename = strings.ToLower(filename)
+
+        // Find the note in the manager
+        index, ok := -1, false
+        if ok, index = m.contains(filename); !ok </span><span class="cov8" title="1">{
+                log.Printf("[ERR]: note with name '%s' not found", filename)
+                return fmt.Errorf("note with name '%s' not found", filename)
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully found note with filename '%s', removing", filename)
+
+        // Remove the note from the manager
+        m.Notes = append(m.Notes[:index], m.Notes[index+1:]...)
+
+        log.Printf("[INFO]: successfully removed note with filename '%s', deleting associated file", filename)
+
+        // Remove the note from storage
+        filepath := path.Join(m.Config.Directory, filename+".md")
+        log.Printf("[INFO]: removing note at file '%s'", filepath)
+
+        if err := os.Remove(filepath); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to remove note file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully removed note file")
+        log.Printf("[INFO]: saving manager")
+
+        // Save the manager to storage
+        if err := m.Save(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save manager (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Open an note using the provided text editor
+func (m *Manager) OpenNote(filename string) error <span class="cov8" title="1">{
+        log.Printf("[INFO]: opening note with filename '%s'", filename)
+
+        filename = strings.ToLower(filename)
+
+        // Make sure the filename exists in the manager
+        index, ok := -1, false
+        if ok, index = m.contains(filename); !ok </span><span class="cov8" title="1">{
+                log.Printf("[ERR]: filename '%s' does not exist", filename)
+                return fmt.Errorf("note with name '%s' not found", filename)
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: found note with filename '%s'", filename)
+        log.Printf("[INFO]: opening note in editor")
+
+        // Get note details
+        note := m.Notes[index]
+        filepath := path.Join(m.Config.Directory, filename+".md")
+
+        log.Printf("[INFO]: getting note details at file '%s'", filepath)
+        log.Printf("[INFO]: command = '%s %s'", m.Config.Editor, filepath)
+
+        // Create editor command
+        cmd := exec.Command(m.Config.Editor, filepath)
+        cmd.Stdin = os.Stdin
+        cmd.Stdout = os.Stdout
+        cmd.Stderr = os.Stderr
+
+        // Open the note in the editor
+        if err := cmd.Run(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to open note in editor (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: note edited, continuing")
+        log.Printf("[INFO]: updating note metadata")
+
+        // Save the note with the manager
+        note.UpdatedAt = time.Now()
+
+        content, err := os.ReadFile(filepath)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to read note file (err: %v)", err)
+                return err
+        }</span>
+        <span class="cov8" title="1">note.Content = string(content)
+
+        log.Printf("[INFO]: saving manager")
+
+        // Save the manager to storage
+        if err := m.Save(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save manager (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Return a list of all notes in the manager
+func (m *Manager) GetNotes() []*Note <span class="cov8" title="1">{
+        log.Printf("[INFO]: listing all notes")
+
+        return m.Notes
+}</span>
+
+// Return an note with the provided filename. If no matching note can
+// be found, this method will return nil
+func (m *Manager) GetNote(filename string) *Note <span class="cov8" title="1">{
+        log.Printf("[INFO]: getting note with filename '%s'", filename)
+
+        for _, note := range m.Notes </span><span class="cov8" title="1">{
+                if note.Filename == filename </span><span class="cov8" title="1">{
+                        log.Printf("[INFO]: found note with filename '%s'", filename)
+                        return note
+                }</span>
+        }
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Save all note-related metadata to storage
+func (m *Manager) Save() error <span class="cov8" title="1">{
+        log.Printf("[INFO]: saving manager information")
+
+        // Save all note metadata
+        file, err := json.MarshalIndent(m, "", "    ")
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to marshal manager struct (err: %v)", err)
+                return err
+        }</span>
+
+        // Ensure the directory exists
+        <span class="cov8" title="1">err = os.MkdirAll(path.Dir(managerPath), 0755)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to create config directory (err: %v)", err)
+                return err
+        }</span>
+
+        // Write the JSON object to the default filepath
+        <span class="cov8" title="1">if err = os.WriteFile(managerPath, file, 0600); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save manager struct to file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully saved manager struct to file")
+        log.Printf("[INFO]: saving notes to files")
+
+        // Save all note content to a file represented by their filename
+        for _, note := range m.Notes </span><span class="cov8" title="1">{
+                log.Printf("[INFO]: saving note '%s' to file", note.Filename)
+
+                filepath := path.Join(m.Config.Directory, note.Filename+".md")
+                log.Printf("[INFO]: saving note to file '%s'", filepath)
+
+                if err := os.WriteFile(filepath, []byte(note.Content), 0600); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to save note '%s' to file (err: %v)", note.Filename, err)
+                        return err
+                }</span>
+                <span class="cov8" title="1">log.Printf("[INFO]: successfully saved note '%s' to file", note.Filename)</span>
+        }
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully saved notes to files")
+        log.Printf("[INFO]: saving config file")
+
+        // Save config file
+        if err := m.Config.Save(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to save config file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Load related note metadata from storage
+func (m *Manager) Load() error <span class="cov8" title="1">{
+        log.Printf("[INFO]: reading manager information")
+
+        // Read in the provided filename
+        file, err := os.ReadFile(managerPath)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to read manager file (err: %v)", err)
+                return err
+        }</span>
+
+        // Unmarshal the file into the Manager struct
+        <span class="cov8" title="1">if err = json.Unmarshal(file, m); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to parse manager file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully read into manager struct")
+        log.Printf("[INFO]: reading notes from files")
+
+        // Read all note content from files
+        for _, note := range m.Notes </span><span class="cov8" title="1">{
+                log.Printf("[INFO]: reading note '%s' from file", note.Filename)
+
+                filepath := path.Join(m.Config.Directory, note.Filename+".md")
+                log.Printf("[INFO]: reading note from file '%s'", filepath)
+
+                content, err := os.ReadFile(filepath)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to read note '%s' from file (err: %v)", note.Filename, err)
+                        return err
+                }</span>
+                <span class="cov8" title="1">note.Content = string(content)
+
+                log.Printf("[INFO]: successfully read note '%s' from file", note.Filename)</span>
+        }
+
+        <span class="cov8" title="1">log.Printf("[INFO]: successfully read notes from files")
+        log.Printf("[INFO]: reading config file")
+
+        // Read config file
+        if err := m.Config.Load(); err != nil </span><span class="cov0" title="0">{
+                log.Printf("[ERR]: failed to read config file (err: %v)", err)
+                return err
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+// GetManager returns an active instance of the manager with the stored config
+func GetManager() (*Manager, error) <span class="cov8" title="1">{
+        manager := &amp;Manager{
+                Config: NewConfig(),
+        }
+
+        if _, err := os.Stat(configPath); errors.Is(err, os.ErrNotExist) </span><span class="cov8" title="1">{
+                // Create the config.json file if it doesn't already exist
+                log.Printf("[INFO]: config.json file does not exist, creating it")
+
+                if err := manager.Config.Save(); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to save config (err: %v)", err)
+                        return nil, err
+                }</span>
+        } else<span class="cov8" title="1"> {
+                // The config file already exists, so load it
+                log.Printf("[INFO]: config.json file exists, loading it")
+
+                if err := manager.Config.Load(); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to load config (err: %v)", err)
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov8" title="1">if _, err := os.Stat(managerPath); errors.Is(err, os.ErrNotExist) </span><span class="cov8" title="1">{
+                // Create the manager.json file if it doesn't already exist
+                log.Printf("[INFO]: manager.json file does not exist, creating it")
+
+                if err := manager.Save(); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to create manager.json file")
+                        return nil, err
+                }</span>
+        } else<span class="cov8" title="1"> {
+                // The manager file already exists, so load it
+                log.Printf("[INFO]: manager.json file exists, loading it")
+
+                if err := manager.Load(); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to load manager (err: %v)", err)
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov8" title="1">log.Printf("[INFO]: checking existance of note directory")
+
+        // Create the directory where notes are stored if it doesn't already exist
+        if _, err := os.Stat(manager.Config.Directory); errors.Is(err, os.ErrNotExist) </span><span class="cov8" title="1">{
+                log.Printf("[INFO]: note directory file does not exist, creating it")
+
+                if err = os.MkdirAll(manager.Config.Directory, 0755); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("[ERR]: failed to create note directory file")
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov8" title="1">return manager, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package note
+
+import (
+        "fmt"
+        "regexp"
+        "strings"
+        "time"
+
+        "golang.org/x/text/cases"
+        "golang.org/x/text/language"
+)
+
+// Only allow a-z, A-Z, 0-9, '-', and '_' for valid note names
+var filenameMatcher = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
+
+// Note defines a struct to contain and wrap a text file that a user
+// can edit. This note is stored as a markdown file with associated
+// metadata. The note's content is assumed to be markdown and will be
+// rendered as so
+type Note struct {
+        Metadata        // Note Metadata
+        Content  string `json:"-"` // Note content (assumed to be markdown format)
+}
+
+// Generate and return markdown representation of the note. The note
+// begins with yaml metadata and then contains markdown content after two
+// new lines
+func (a *Note) AsMarkdown() string <span class="cov8" title="1">{
+        output := ""
+
+        // Create yaml metadata at the top of the output
+        output += "---\n"
+        output += "author: " + a.Author + "\n"
+        output += "createdAt: " + a.CreatedAt.Format(time.RFC3339) + "\n"
+        output += "updatedAt: " + a.UpdatedAt.Format(time.RFC3339) + "\n"
+        output += "---\n\n"
+
+        // Add markdown content to the rest of the output
+        output += a.Content
+
+        return output
+}</span>
+
+// Generate and return an HTML representation of the note. The note's
+// metadata is rendered into a template, and then then note's markdown
+// content is rendered as HTML using an external tool
+func (a *Note) AsHTML() string <span class="cov0" title="0">{
+        // Not implemented
+        return ""
+}</span>
+
+// Create a new note from a provided configuration and filename
+func NewNote(config *Config, filename string) (*Note, error) <span class="cov8" title="1">{
+        // Make sure the filename is valid
+        if !filenameMatcher.MatchString(filename) </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("invalid name '%s'", filename)
+        }</span>
+
+        // Generate note title
+        <span class="cov8" title="1">titleComponents := strings.Split(filename, "-")
+        title := ""
+        for _, t := range titleComponents </span><span class="cov8" title="1">{
+                title += cases.Title(language.English).String(t) + " "
+        }</span>
+        <span class="cov8" title="1">title = strings.Trim(title, " ")
+
+        return &amp;Note{
+                Metadata: Metadata{
+                        Filename:  filename,
+                        Author:    config.DefaultAuthor,
+                        CreatedAt: time.Now(),
+                        UpdatedAt: time.Now(),
+                },
+                Content: "# " + title + "\n\n",
+        }, nil</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
